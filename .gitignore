@@ -1,0 +1,17 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyCharm 配置
+.idea/
+
+# 环境变量与缓存文件
+.env
+experiments/
+*.pth
+*.pt
+
+# 虚拟环境
+venv/
+env/
