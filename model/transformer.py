@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
-from layers import RMSNorm, SwiGLU
-from attention import MyMultiHeadAttention
+from .layers import RMSNorm, SwiGLU
+from .attention import (MyMultiHeadAttention)
 
 class TransformerBlock(nn.Module):
     def __init__(self, dim_model, dim_hidden, num_heads):

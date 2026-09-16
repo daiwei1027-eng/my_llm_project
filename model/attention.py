@@ -1,7 +1,7 @@
 import math
 import torch
 import torch.nn as nn
-from rope import MyRope, apply_ROPE
+from .rope import MyRope, apply_ROPE
 
 class MyMultiHeadAttention(nn.Module):
     def __init__(self, d_model, num_heads):
@@ -9,6 +9,8 @@ class MyMultiHeadAttention(nn.Module):
         self.num_heads = num_heads
         self.d_model = d_model
         self.d_k = d_model // num_heads
+        if d_model % num_heads != 0:
+            raise("d_model must be divisible by num_heads")
 
         self.Wq = nn.Linear(d_model, d_model)
         self.Wk = nn.Linear(d_model, d_model)

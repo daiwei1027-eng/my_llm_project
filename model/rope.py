@@ -6,6 +6,8 @@ class MyRope(nn.Module):
     def __init__(self, dim_head, max_embeddings: int = 4096, base: float = 10000.0):
         super().__init__()
         self.dim_head = dim_head
+        if dim_head % 2 != 0:
+            raise ValueError("RoPE requires an even head dimension")
         theta = 1.0 / (
                 base ** (torch.arange(0, self.dim_head, 2).float() / self.dim_head)
         )
