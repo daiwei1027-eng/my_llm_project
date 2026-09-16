@@ -10,7 +10,7 @@ class MyMultiHeadAttention(nn.Module):
         self.d_model = d_model
         self.d_k = d_model // num_heads
         if d_model % num_heads != 0:
-            raise("d_model must be divisible by num_heads")
+            raise ValueError("d_model must be divisible by num_heads")
 
         self.Wq = nn.Linear(d_model, d_model)
         self.Wk = nn.Linear(d_model, d_model)
