@@ -23,7 +23,22 @@ class MyRope(nn.Module):
         )
 
     def forward(self, x, seq_len: int = None):
-        return self.cos, self.sin
+        # 【修改说明】原实现忽略了 seq_len，始终返回完整的 4096 个位置，既浪费计算，
+        # 也会让超长序列直到后续广播时才以难懂的错误失败。这里按实际长度截取并提前报错。
+        seq_len = x.size(-2) if seq_len is None else seq_len
+        if seq_len < 0:
+            raise ValueError("seq_len must be non-negative")
+        if seq_len > self.cos.size(-2):
+            raise ValueError(
+                f"sequence length {seq_len} exceeds RoPE limit {self.cos.size(-2)}"
+            )
+
+        # 【修改说明】混合精度推理时 Q/K 可能是 float16 或 bfloat16；将缓存转换为
+        # 输入的 dtype 和 device，避免乘法把结果意外提升为 float32 或产生设备不一致。
+        return (
+            self.cos[..., :seq_len, :].to(device=x.device, dtype=x.dtype),
+            self.sin[..., :seq_len, :].to(device=x.device, dtype=x.dtype),
+        )
 
 
 def rotate(x: torch.Tensor) -> torch.Tensor:

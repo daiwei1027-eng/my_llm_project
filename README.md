@@ -13,6 +13,33 @@
 ```bash
 pip install -r requirements.txt
 ```
+
+<!-- 【修改说明】原 README 只有“快速运行测试”标题，没有实际命令，使用者无法按文档
+复现验收结果。这里补齐测试、训练冒烟和性能评估入口。 -->
+
+运行完整测试：
+
+```bash
+python -m pytest -q
+```
+
+运行 TinyStories 小样本训练：
+
+```bash
+python train.py
+```
+
+<!-- 【修改说明】训练数据已从随机 token 改为 TinyStories 流式小样本；默认只取 6 篇、
+执行 3 个 batch，不会下载完整数据集。首次运行需要联网下载 tokenizer 和数据片段。 -->
+
+默认配置只流式读取最多 6 篇 TinyStories，并训练 3 个 batch。可以在 `config.py` 中调整 `train_max_stories` 和 `train_steps`。
+
+运行 KV Cache 性能评估（首次运行会下载 GPT-2 tokenizer）：
+
+```bash
+python evaluate.py
+```
+
 ## 运行结果
 ```text
 -----------------------------------------------------------------

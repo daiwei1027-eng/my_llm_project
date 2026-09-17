@@ -43,3 +43,16 @@ def test_rope_preserves_vector_norm():
 def test_rope_rejects_odd_head_dimension():
     with pytest.raises(ValueError, match="even head dimension"):
         MyRope(dim_head=3)
+
+
+def test_rope_respects_requested_length_and_rejects_overflow():
+    # 【回归说明】旧 forward 忽略 seq_len；现在既只返回所需位置，也能对超长输入
+    # 给出清楚的边界错误。
+    rope = MyRope(dim_head=4, max_embeddings=8)
+    x = torch.randn(1, 2, 3, 4)
+
+    cos, sin = rope(x, seq_len=3)
+    assert cos.shape == sin.shape == (1, 1, 3, 4)
+
+    with pytest.raises(ValueError, match="exceeds RoPE limit"):
+        rope(x, seq_len=9)
